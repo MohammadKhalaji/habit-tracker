@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=186mm, paperheight=248mm, margin=12mm]{geometry}
+\usepackage{xcolor}
+\usepackage{fontspec}
+\usepackage[hidelinks]{hyperref} % clickable links without colored boxes
+\usepackage{tikz}
+\pagestyle{empty}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+% --- fonts ---
+\setmonofont{FiraCode-Regular.ttf}
+\renewcommand{\familydefault}{\ttdefault}
+
+% --- Macros and settings ---
+\newcommand{\Year}{2025}
+\newcommand{\Cell}{0.55cm}
+\newcommand{\GridCols}{12}
+\newcommand{\GridRows}{31}
+\newcommand{\ColSep}{0}
+\newcommand{\HabitPlaceholder}{\rule{8cm}{0.4pt}} % placeholder for habit name
+\newcommand{\PadTwo}[1]{\ifnum#1<10 0#1\else #1\fi} % pads single-digit numbers with a leading zero
+\newcommand{\HabitCount}{55} % number of habits
+\newcommand{\DotR}{0.4}  % circle radius
+
+
+\newcommand{\MonthName}[1]{%
+  \ifcase#1
+  \or Jan\or Feb\or Mar\or Apr\or May\or Jun\or
+      Jul\or Aug\or Sep\or Oct\or Nov\or Dec\fi}
+
+\newcommand{\HomeButton}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west, fill=black!5, draw=gray, rounded corners=2pt,
+          inner sep=5pt, font=\footnotesize] 
+      at ([xshift=6mm,yshift=-6mm]current page.north west) {\hyperlink{toc}{\raisebox{0.2ex}{\large \faHome}~HOME}};
+  \end{tikzpicture}%
+}
+
+\newcommand{\HabitPage}[2]{% #1 = habit number, #2 = habit name
+  \clearpage
+  \hypertarget{habit-#1}{}% destination anchor
+  \HomeButton
+  \begin{center}
+  \begin{tikzpicture}[x=\Cell, y=\Cell, line cap=round, yshift=-15mm]
+    \def\x0{0}
+    \def\y0{0}
+    \node[font=\bfseries\large] at (\GridCols/2, 3.5) {#2 : \HabitPlaceholder};
+
+    % Month labels (rotated)
+    \def\MonthY{1.4}
+    \foreach \m in {1,...,12} {
+      \pgfmathsetmacro{\x}{(\m-1)*(1+\ColSep) + 0.5}
+      \node[
+        rotate=90, anchor=center, inner sep=0pt,
+        font=\footnotesize, text width=1.2cm, align=center
+      ] at (\x, \MonthY) {\MonthName{\m}};
+    }
+
+    % Day numbers
+    \foreach \d in {1,...,\GridRows} {
+      \node[anchor=east] at (-0.25, -\d + 0.5) {\small \d};
+    }
+
+    \foreach \m in {1,...,12} {
+  \foreach \d in {1,...,\GridRows} {
+    \pgfmathsetmacro{\cx}{(\m-1) + 0.5}
+    \pgfmathsetmacro{\cy}{\y0 - \d + 0.5}
+    \draw[gray!60, line width=0.3pt] (\cx,\cy) circle[radius=\DotR];
+  }
+}
+
+    % Invalid date shading
+    \foreach \m/\d in {4/31,6/31,9/31,11/31}{
+      \fill[gray!0] (\m-1, -\d) rectangle (\m, -\d+1);
+    }
+    \fill[gray!0] (1, -30) rectangle (2, -29); % Feb 30
+    \fill[gray!0] (1, -31) rectangle (2, -30); % Feb 31
+
+      % --- legend (bottom-right) ---
+    \begin{scope}[shift={(14.3,-27.5)}]
+        \draw[gray!60, line width=0.3pt] (1,1) circle[radius=\DotR];
+        \draw[gray!60, line width=0.3pt] (1,0) circle[radius=\DotR];
+        \draw[gray!60, line width=0.3pt] (1,-1) circle[radius=\DotR];
+        \draw[gray!60, line width=0.3pt] (1,-2) circle[radius=\DotR];
+        \draw[gray!60, line width=0.3pt] (1,-3) circle[radius=\DotR];
+    \end{scope}
+  
+  \end{tikzpicture}
+  \end{center}
+}
+
+\begin{document}
+\centering
+
+% ----------------- TOC PAGE -----------------
+\hypertarget{toc}{} % anchor for Home buttons
+{\Large \bfseries Habits Index — \Year \par}
+\vspace{6mm}
+
+% Clickable list
+\setlength{\parskip}{2pt}
+\foreach \i in {1,...,\HabitCount}{%
+  \noindent\hyperlink{habit-\i}{Habit \#\PadTwo{\i}}\ \HabitPlaceholder\par\vspace{6pt}
+}
+% -------------- HABIT PAGES -----------------
+\foreach \i in {1,...,\HabitCount}{%
+  \HabitPage{\i}{Habit \#\PadTwo{\i}}
+}
+
+\end{document}
